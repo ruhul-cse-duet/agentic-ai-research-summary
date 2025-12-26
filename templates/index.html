@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Research Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <h1>AI Research Assistant</h1>
+            </div>
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search Section -->
+            <section class="search-section">
+                <div class="search-card">
+                    <h2><i class="fas fa-search"></i> Research Topic</h2>
+                    <form id="researchForm">
+                        <div class="input-group">
+                            <input 
+                                type="text" 
+                                id="topic" 
+                                placeholder="Enter your research topic (e.g., Machine Learning, Climate Change...)" 
+                                required
+                            >
+                            <button type="submit" class="btn-primary" id="submitBtn">
+                                <i class="fas fa-rocket"></i> Start Research
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Progress Section -->
+            <section class="progress-section" id="progressSection" style="display: none;">
+                <div class="progress-card">
+                    <h2><i class="fas fa-cogs"></i> Processing...</h2>
+                    
+                    <!-- Scraping Progress -->
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">
+                                <i class="fas fa-spider"></i> Scraping Websites
+                            </span>
+                            <span class="progress-count" id="scrapedCount">0/0</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="scrapingProgress"></div>
+                        </div>
+                        <div class="scraped-urls" id="scrapedUrls"></div>
+                    </div>
+
+                    <!-- Analysis Progress -->
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">
+                                <i class="fas fa-brain"></i> Analyzing Content
+                            </span>
+                            <span class="progress-status" id="analysisStatus">Waiting...</span>
+                        </div>
+                        <div class="spinner" id="analysisSpinner" style="display: none;">
+                            <div class="bounce1"></div>
+                            <div class="bounce2"></div>
+                            <div class="bounce3"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-card">
+                    <div class="results-header">
+                        <h2><i class="fas fa-file-alt"></i> Research Summary</h2>
+                        <div class="results-actions">
+                            <button class="btn-secondary" id="copyBtn">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                            <button class="btn-secondary" id="downloadBtn">
+                                <i class="fas fa-download"></i> Download
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Detailed Statistics Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <i class="fas fa-search"></i>
+                            <div class="stat-info">
+                                <span class="stat-value" id="websitesFound">0</span>
+                                <span class="stat-label">Websites Found</span>
+                            </div>
+                        </div>
+                        <div class="stat-card success">
+                            <i class="fas fa-check-circle"></i>
+                            <div class="stat-info">
+                                <span class="stat-value" id="websitesScraped">0</span>
+                                <span class="stat-label">Scraped Successfully</span>
+                            </div>
+                        </div>
+                        <div class="stat-card warning">
+                            <i class="fas fa-times-circle"></i>
+                            <div class="stat-info">
+                                <span class="stat-value" id="websitesFailed">0</span>
+                                <span class="stat-label">Failed</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-file-alt"></i>
+                            <div class="stat-info">
+                                <span class="stat-value" id="documentsCleaned">0</span>
+                                <span class="stat-label">Documents Cleaned</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-layer-group"></i>
+                            <div class="stat-info">
+                                <span class="stat-value" id="chunksCreated">0</span>
+                                <span class="stat-label">Chunks Created</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-clock"></i>
+                            <div class="stat-info">
+                                <span class="stat-value" id="executionTime">0s</span>
+                                <span class="stat-label">Execution Time</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-content" id="summaryContent"></div>
+                </div>
+            </section>
+
+            <!-- Error Section -->
+            <section class="error-section" id="errorSection" style="display: none;">
+                <div class="error-card">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Oops! Something went wrong</h3>
+                    <p id="errorMessage"></p>
+                    <button class="btn-primary" onclick="location.reload()">
+                        <i class="fas fa-redo"></i> Try Again
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Powered by Ollama & Flask | <i class="fas fa-heart"></i> Open Source</p>
+        </footer>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            const icon = themeToggle.querySelector('i');
+            icon.classList.toggle('fa-moon');
+            icon.classList.toggle('fa-sun');
+            localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+        });
+
+        // Load saved theme
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark-mode');
+            themeToggle.querySelector('i').classList.replace('fa-moon', 'fa-sun');
+        }
+
+        // Form Submission
+        const form = document.getElementById('researchForm');
+        const progressSection = document.getElementById('progressSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const errorSection = document.getElementById('errorSection');
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const topic = document.getElementById('topic').value.trim();
+            
+            if (!topic) return;
+            
+            // Reset UI
+            progressSection.style.display = 'block';
+            resultsSection.style.display = 'none';
+            errorSection.style.display = 'none';
+            
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            document.getElementById('analysisStatus').textContent = 'Starting...';
+            document.getElementById('analysisSpinner').style.display = 'flex';
+            
+            try {
+                const response = await fetch('/api/research', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to complete research');
+                }
+                
+                // Update scraping progress
+                updateScrapingProgress(data.urls || []);
+                
+                // Show analysis complete
+                document.getElementById('analysisStatus').textContent = 'Complete!';
+                document.getElementById('analysisSpinner').style.display = 'none';
+                
+                // Small delay for smooth transition
+                setTimeout(() => {
+                    showResults(data);
+                }, 500);
+                
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('submitBtn').innerHTML = '<i class="fas fa-rocket"></i> Start Research';
+            }
+        });
+
+        function updateScrapingProgress(urls) {
+            const total = urls.length;
+            const scrapedCount = document.getElementById('scrapedCount');
+            const scrapedUrls = document.getElementById('scrapedUrls');
+            const progressFill = document.getElementById('scrapingProgress');
+            
+            scrapedCount.textContent = `${total}/${total}`;
+            progressFill.style.width = '100%';
+            
+            // Show scraped URLs
+            scrapedUrls.innerHTML = urls.map((url, i) => 
+                `<div class="url-item" style="animation-delay: ${i * 0.1}s">
+                    <i class="fas fa-check-circle"></i> ${url}
+                </div>`
+            ).join('');
+        }
+
+        function showResults(data) {
+            document.getElementById('analysisSpinner').style.display = 'none';
+            progressSection.style.display = 'none';
+            resultsSection.style.display = 'block';
+            
+            // Update stats with detailed information
+            const stats = data.stats || {};
+            document.getElementById('websitesFound').textContent = stats.websites_found || 0;
+            document.getElementById('websitesScraped').textContent = stats.websites_scraped || 0;
+            document.getElementById('websitesFailed').textContent = stats.websites_failed || 0;
+            document.getElementById('documentsCleaned').textContent = stats.documents_cleaned || 0;
+            document.getElementById('chunksCreated').textContent = stats.chunks_created || 0;
+            document.getElementById('executionTime').textContent = stats.execution_time ? `${stats.execution_time}s` : '0s';
+            
+            // Display summary
+            const summaryContent = document.getElementById('summaryContent');
+            summaryContent.innerHTML = formatSummary(data.summary);
+            
+            // Scroll to results
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function formatSummary(text) {
+            return text
+                .split('\n\n')
+                .map(para => `<p>${para.replace(/\n/g, '<br>')}</p>`)
+                .join('');
+        }
+
+        function showError(message) {
+            progressSection.style.display = 'none';
+            errorSection.style.display = 'block';
+            document.getElementById('errorMessage').textContent = message;
+        }
+
+        // Copy to clipboard
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            const text = document.getElementById('summaryContent').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById('copyBtn');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => btn.innerHTML = originalHTML, 2000);
+            });
+        });
+
+        // Download as text file
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            const text = document.getElementById('summaryContent').innerText;
+            const topic = document.getElementById('topic').value;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `research-${topic.replace(/\s+/g, '-')}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+    </script>
+</body>
+</html>

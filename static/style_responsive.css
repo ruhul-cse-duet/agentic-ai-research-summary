@@ -1,0 +1,46 @@
+    }
+    
+    .results-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .results-actions {
+        width: 100%;
+    }
+    
+    .results-actions button {
+        flex: 1;
+    }
+    
+    .summary-meta {
+        flex-direction: column;
+        gap: var(--spacing-sm);
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .logo h1 {
+        font-size: 1.25rem;
+    }
+    
+    .search-card h2, .progress-card h2, .results-card h2 {
+        font-size: 1.25rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stat-card {
+        font-size: 0.9rem;
+    }
+    
+    .stat-card i {
+        font-size: 1.5rem;
+    }
+}
